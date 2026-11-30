@@ -69,7 +69,8 @@ minimarket_lia/
 
 ## Status dan keterbatasan
 
-- Pengujian fungsional (Black Box Testing) dikerjakan setelah UTS.
+- Pengujian Black Box dijalankan pada 1 Desember 2026 (lihat laporan Bab V).
 - Aplikasi berupa PHP server-rendered, belum menyediakan REST API maupun JWT.
 - Peran Owner/Pimpinan dan aplikasi mobile masih berupa rancangan.
 - Belum terhubung dengan pembayaran online maupun sistem eksternal.
+- Pengujian otomatis (unit test) dan CI/CD belum tersedia.
