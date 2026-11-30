@@ -33,15 +33,16 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 <html lang="id">
 <head>
 <meta charset="UTF-8">
-<title>Login — Lia Belanja Bersama</title>
+<title>Login — LIAÉ MART</title>
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <link rel="stylesheet" href="assets/css/style.css">
 </head>
 <body>
 <div class="login-wrap">
   <div class="login-box">
-    <h1>Lia Belanja Bersama</h1>
-    <p class="subtitle">Masuk untuk mengakses panel admin/kasir</p>
+    <img class="login-brand-mark" src="assets/images/liae-mart-mark.svg" alt="">
+    <h1>LIAÉ MART</h1>
+    <p class="subtitle">Everyday Essentials, Elevated.</p>
     <?php if ($error): ?>
       <div class="alert alert-error"><?= e($error) ?></div>
     <?php endif; ?>

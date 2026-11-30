@@ -1,7 +1,9 @@
-# Lia Belanja Bersama — POS Minimarket dengan Peringatan Stok Minimum
+# LIAÉ MART — POS Minimarket dengan Peringatan Stok Minimum
 
 Sistem Point of Sale (POS) berbasis web untuk toko retail, dilengkapi fitur **peringatan stok minimum**.
 Dibuat sebagai tugas individu mata kuliah Rekayasa Perangkat Lunak 2 (RPL-2), Program Studi D3 Teknik Informatika, Politeknik Purbaya.
+
+Identitas visual aplikasi menggunakan tema premium modern LIAÉ MART: Sage Green (`#78947A`), Ivory Cream (`#F7F5EF`), Warm Gold (`#C9A66B`), serta tipografi Poppins dan Inter.
 
 - Nama: Saidatul Awwaliyah
 - NIM: 2502002 — Kelas TI 3A

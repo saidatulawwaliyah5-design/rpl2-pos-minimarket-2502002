@@ -67,6 +67,17 @@ if (!empty($terlaris)) {
     foreach ($terlaris as $tid) { if (isset($byId[$tid])) $produkTerlaris[] = $byId[$tid]; }
 }
 
+if ($keyword === '' && $jenisFilter === 0 && !empty($produkTerlaris)) {
+    $produkPilihanIds = array_fill_keys(
+        array_map('strval', array_column($produkTerlaris, 'id_barang')),
+        true
+    );
+    $produk = array_values(array_filter(
+        $produk,
+        static fn(array $item): bool => !isset($produkPilihanIds[(string)$item['id_barang']])
+    ));
+}
+
 function hargaFinal(array $p): float {
     $h = (float)$p['harga_jual'];
     if (!empty($p['diskon_persen'])) {
@@ -79,23 +90,29 @@ function hargaFinal(array $p): float {
 <html lang="id">
 <head>
 <meta charset="UTF-8">
-<title>Lia Belanja Bersama — Belanja Kebutuhan Sehari-hari</title>
+<title>LIAÉ MART — Everyday Essentials, Elevated.</title>
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <link rel="stylesheet" href="assets/css/store.css">
 </head>
 <body class="store-body">
 
+<div class="store-announcement">
+  <span class="store-announcement-dot"></span>
+  <span>Lengkapi harimu dengan pilihan terbaik dari LIAÉ MART.</span>
+</div>
+
 <nav class="store-nav">
   <a href="index.php" class="store-logo">
-    <div class="icon-box"><?= ikonKecil('cart', 22, '#ffffff') ?></div>
-    <div>Lia Belanja Bersama<small>Belanja kebutuhan sehari-hari</small></div>
+    <img class="store-logo-mark" src="assets/images/liae-mart-mark.svg" alt="">
+    <div>LIAÉ MART<small>Everyday Essentials, Elevated.</small></div>
   </a>
   <form method="get" class="store-search">
-    <input type="text" name="cari" placeholder="Cari produk..." value="<?= e($keyword) ?>">
-    <button type="submit"><?= ikonKecil('search', 18, '#ffffff') ?></button>
+    <input type="text" name="cari" placeholder="Cari kebutuhanmu..." value="<?= e($keyword) ?>" aria-label="Cari produk">
+    <button type="submit" aria-label="Cari produk"><?= ikonKecil('search', 18, '#ffffff') ?></button>
   </form>
   <div class="store-nav-right">
-    <a class="plain" href="#promo"><?= ikonKecil('tag', 16, '#E5E7EB') ?> Promo</a>
+    <a class="plain" href="#kategori">Kategori</a>
+    <a class="plain" href="#promo">Promo</a>
     <?php if (isLoggedIn()): ?>
       <a class="store-login-btn" href="<?= currentRole() === 'admin' ? 'admin/dashboard.php' : 'kasir/pos.php' ?>">Dashboard &rarr;</a>
     <?php else: ?>
@@ -104,66 +121,52 @@ function hargaFinal(array $p): float {
   </div>
 </nav>
 
-<div class="store-layout">
-
-  <aside class="store-sidebar">
-    <div class="store-panel">
-      <h4>Menu</h4>
-      <a class="store-nav-link active" href="index.php"><span class="ic-wrap"><?= ikonKecil('home', 16) ?></span> Beranda</a>
-      <a class="store-nav-link" href="#produk"><span class="ic-wrap"><?= ikonKecil('grid', 16) ?></span> Semua Produk</a>
-      <a class="store-nav-link" href="#kategori"><span class="ic-wrap"><?= ikonKecil('store', 16) ?></span> Kategori</a>
-      <a class="store-nav-link" href="#promo"><span class="ic-wrap"><?= ikonKecil('tag', 16) ?></span> Promo</a>
+<main class="store-shell">
+  <section class="store-hero">
+    <div class="store-hero-copy">
+      <span class="store-eyebrow"><span></span> LIAÉ MART · EVERYDAY ESSENTIALS</span>
+      <h1>Kebutuhan harian,<br><em>terasa istimewa.</em></h1>
+      <p>Dari dapur sampai perawatan diri, temukan pilihan esensial untuk menemani keseharianmu—praktis, nyaman, dan terpercaya.</p>
+      <div class="store-hero-actions">
+        <a class="cta" href="#produk">Jelajahi Produk <span aria-hidden="true">&rarr;</span></a>
+        <a class="store-text-link" href="#kategori">Lihat kategori <span aria-hidden="true">&darr;</span></a>
+      </div>
+      <div class="store-hero-notes">
+        <span><?= ikonKecil('store', 15, '#5E735F') ?> Pilihan kebutuhan sehari-hari</span>
+        <span><?= ikonKecil('tag', 15, '#AA8650') ?> Harga &amp; promo transparan</span>
+      </div>
     </div>
 
-    <div class="store-panel">
-      <h4>Kategori Populer</h4>
-      <?php foreach ($kategoriList as $k): ?>
-        <a class="store-cat-link <?= $jenisFilter === (int)$k['id_jenis'] ? 'active' : '' ?>"
-           href="?jenis=<?= (int)$k['id_jenis'] ?>">
-          <?= illustrasiKategori($k['nama_jenis'], 24) ?> <?= e($k['nama_jenis']) ?>
-          <span style="margin-left:auto; color:#9CA3AF; font-weight:600;">(<?= (int)$k['jumlah'] ?>)</span>
-        </a>
-      <?php endforeach; ?>
+    <div class="store-hero-art" aria-hidden="true">
+      <div class="store-art-sun"></div>
+      <div class="store-art-orbit store-art-orbit-one"></div>
+      <div class="store-art-orbit store-art-orbit-two"></div>
+      <div class="store-hero-basket"><?= ilustrasiHeroKeranjang() ?></div>
+      <div class="store-floating-card store-floating-card-top">
+        <span class="store-floating-icon"><?= ikonKecil('star', 17, '#AA8650') ?></span>
+        <span><strong>Daily essentials</strong><small>Yang kamu butuhkan, dekat</small></span>
+      </div>
+      <div class="store-floating-card store-floating-card-bottom">
+        <span class="store-floating-stars">★★★★★</span>
+        <strong>Nyaman untuk setiap hari</strong>
+      </div>
+    </div>
+  </section>
+
+  <section class="store-categories" id="kategori">
+    <div class="store-section-intro">
+      <div>
+        <span class="store-kicker">JELAJAHI KEBUTUHAN</span>
+        <h2>Mulai dari kategori favoritmu</h2>
+      </div>
       <?php if ($jenisFilter > 0): ?>
-        <a class="store-cat-link" href="index.php" style="color:#DC2626; margin-top:6px;">&times; Hapus filter</a>
+        <a class="store-clear-filter" href="index.php">Hapus filter <span aria-hidden="true">&times;</span></a>
       <?php endif; ?>
     </div>
-
-    <div class="store-promo-box">
-      <div class="big"><?= ikonKecil('gift', 20, '#ffffff') ?> Jadi Member, Dapat Poin!</div>
-      <p style="font-size:0.8rem; color:#E0E7FF; margin:6px 0 14px;">Setiap belanja, poin kamu nambah terus — tukar jadi diskon berikutnya.</p>
-      <a href="#promo">Lihat Promo</a>
-    </div>
-  </aside>
-
-  <main>
-    <section class="store-hero">
-      <div>
-        <h1>Belanja Mudah,<br><span class="accent">Harga</span> Bersahabat</h1>
-        <p>Temukan kebutuhan sehari-hari dengan harga terbaik hanya di Lia Belanja Bersama!</p>
-        <a class="cta" href="#produk">Belanja Sekarang &rarr;</a>
-      </div>
-      <div class="store-hero-emoji"><?= ilustrasiHeroKeranjang() ?></div>
-      <div class="store-hero-badges">
-        <div class="store-hero-badge">
-          <span class="ic-wrap"><?= ikonKecil('tag', 18, '#FBBF24') ?></span>
-          <div><strong>Harga Terbaik</strong><span class="desc">Dijamin bersahabat setiap hari</span></div>
-        </div>
-        <div class="store-hero-badge">
-          <span class="ic-wrap"><?= ikonKecil('store', 18, '#5EEAD4') ?></span>
-          <div><strong>Produk Lengkap</strong><span class="desc">Kebutuhan sehari-hari tersedia</span></div>
-        </div>
-        <div class="store-hero-badge">
-          <span class="ic-wrap"><?= ikonKecil('lock', 18, '#C4B5FD') ?></span>
-          <div><strong>Data Tercatat Rapi</strong><span class="desc">Setiap transaksi aman & akurat</span></div>
-        </div>
-      </div>
-    </section>
-
-    <div class="store-cat-row" id="kategori">
+    <div class="store-cat-row">
       <?php foreach ($kategoriList as $k): ?>
-        <a class="store-cat-pill" href="?jenis=<?= (int)$k['id_jenis'] ?>">
-          <div class="em-circle" style="background:<?= kategoriWarna($k['nama_jenis']) ?>;"><?= illustrasiKategori($k['nama_jenis'], 32) ?></div>
+        <a class="store-cat-pill <?= $jenisFilter === (int)$k['id_jenis'] ? 'active' : '' ?>" href="?jenis=<?= (int)$k['id_jenis'] ?>">
+          <div class="em-circle" style="background:<?= kategoriWarna($k['nama_jenis']) ?>;"><?= illustrasiKategori($k['nama_jenis'], 38) ?></div>
           <div>
             <strong><?= e($k['nama_jenis']) ?></strong>
             <span><?= (int)$k['jumlah'] ?> Produk</span>
@@ -171,52 +174,84 @@ function hargaFinal(array $p): float {
         </a>
       <?php endforeach; ?>
     </div>
+  </section>
 
     <?php if (!empty($produkTerlaris) && $keyword === '' && $jenisFilter === 0): ?>
-    <div class="store-section-head">
-      <h2><?= ikonKecil('star', 20, '#F59E0B') ?> Produk Pilihan</h2>
-      <a href="#produk">Lihat Semua <?= ikonKecil('arrow', 14, '#4F46E5') ?></a>
-    </div>
-    <div class="store-product-grid">
+    <section class="store-product-section">
+      <div class="store-section-head">
+        <div>
+          <span class="store-kicker">PILIHAN LIAÉ</span>
+          <h2>Favorit untuk hari ini</h2>
+        </div>
+        <a href="#produk">Jelajahi lainnya <span aria-hidden="true">&rarr;</span></a>
+      </div>
+      <div class="store-product-grid">
       <?php foreach ($produkTerlaris as $p): ?>
         <?php include __DIR__ . '/includes/product_card.php'; ?>
       <?php endforeach; ?>
-    </div>
+      </div>
+    </section>
     <?php endif; ?>
 
-    <div class="store-section-head" id="produk">
-      <h2><?= $jenisFilter > 0 ? e($kategoriList[array_search($jenisFilter, array_column($kategoriList, 'id_jenis'))]['nama_jenis'] ?? 'Produk') : 'Semua Produk' ?></h2>
-    </div>
-    <div class="store-product-grid">
+    <section class="store-product-section store-catalog-section" id="produk">
+      <div class="store-section-head">
+        <div>
+          <span class="store-kicker"><?= $keyword !== '' ? 'HASIL PENCARIAN' : 'DARI TOKO KAMI' ?></span>
+          <h2><?= $jenisFilter > 0 ? e($kategoriList[array_search($jenisFilter, array_column($kategoriList, 'id_jenis'))]['nama_jenis'] ?? 'Produk') : ($keyword !== '' ? 'Produk yang cocok' : 'Lebih banyak pilihan') ?></h2>
+        </div>
+        <span class="store-result-count"><?= count($produk) ?> produk</span>
+      </div>
+      <div class="store-product-grid">
       <?php if (empty($produk)): ?>
-        <p style="grid-column:1/-1; text-align:center; color:var(--store-muted);">Produk tidak ditemukan.</p>
+        <div class="store-empty-state">
+          <span><?= ikonKecil('search', 24, '#78947A') ?></span>
+          <strong>Belum ada produk yang cocok</strong>
+          <p>Coba kata kunci lain atau lihat semua pilihan.</p>
+          <a href="index.php">Lihat semua produk</a>
+        </div>
       <?php endif; ?>
       <?php foreach ($produk as $p): ?>
         <?php include __DIR__ . '/includes/product_card.php'; ?>
       <?php endforeach; ?>
-    </div>
-
-    <div class="store-banner" id="promo">
-      <div style="display:flex; align-items:center; gap:16px;">
-        <div class="ic-wrap"><?= ikonKecil('gift', 26, '#ffffff') ?></div>
-        <div>
-          <h3>Dapatkan Promo Spesial Setiap Hari!</h3>
-          <p>Jangan lewatkan berbagai diskon menarik untuk produk pilihan.</p>
-        </div>
       </div>
-      <a class="store-banner-btn" href="?jenis=0#produk">Lihat Semua Produk</a>
-    </div>
+    </section>
 
-    <div class="store-features">
-      <div class="store-feature"><div class="ic-wrap" style="background:#DBEAFE;"><?= ikonKecil('lock', 22, '#1D4ED8') ?></div><div><strong>Pembayaran Aman</strong><span>Transaksi tercatat rapi di sistem</span></div></div>
-      <div class="store-feature"><div class="ic-wrap" style="background:#DCFCE7;"><?= ikonKecil('scale', 22, '#15803D') ?></div><div><strong>Harga Transparan</strong><span>Harga & promo selalu update</span></div></div>
-      <div class="store-feature"><div class="ic-wrap" style="background:#FEF3C7;"><?= ikonKecil('store', 22, '#B45309') ?></div><div><strong>Stok Real-time</strong><span>Info stok langsung dari toko</span></div></div>
-      <div class="store-feature"><div class="ic-wrap" style="background:#F3E8FF;"><?= ikonKecil('gift', 22, '#7C3AED') ?></div><div><strong>Program Member</strong><span>Kumpulkan poin tiap belanja</span></div></div>
-    </div>
+    <section class="store-banner" id="promo">
+      <div class="store-banner-copy">
+        <span class="store-banner-kicker">A LITTLE SOMETHING EXTRA</span>
+        <h2>Belanja nyaman,<br><em>bonusnya menyenangkan.</em></h2>
+        <p>Temukan promo produk pilihan dan kumpulkan poin setiap kali berbelanja.</p>
+        <a class="store-banner-btn" href="#produk">Temukan pilihanmu <span aria-hidden="true">&rarr;</span></a>
+      </div>
+      <div class="store-banner-art" aria-hidden="true">
+        <div class="store-banner-circle"><?= ikonKecil('gift', 58, '#FFFDF8') ?></div>
+        <span class="store-banner-spark store-banner-spark-one">✦</span>
+        <span class="store-banner-spark store-banner-spark-two">✧</span>
+        <span class="store-banner-spark store-banner-spark-three">✦</span>
+      </div>
+    </section>
 
-    <p class="store-footer">&copy; <?= date('Y') ?> Lia Belanja Bersama — Sistem Informasi Minimarket</p>
-  </main>
-</div>
+    <section class="store-features" aria-label="Keunggulan LIAÉ MART">
+      <div class="store-feature">
+        <div class="store-feature-icon"><?= ikonKecil('store', 21, '#5E735F') ?></div>
+        <div><strong>Praktis untuk harian</strong><span>Beragam kebutuhan dalam satu tempat</span></div>
+      </div>
+      <div class="store-feature">
+        <div class="store-feature-icon"><?= ikonKecil('tag', 21, '#AA8650') ?></div>
+        <div><strong>Harga transparan</strong><span>Informasi harga dan promo yang jelas</span></div>
+      </div>
+      <div class="store-feature">
+        <div class="store-feature-icon"><?= ikonKecil('lock', 21, '#5E735F') ?></div>
+        <div><strong>Terpercaya</strong><span>Belanja dengan rasa nyaman</span></div>
+      </div>
+    </section>
+
+  <footer class="store-footer">
+    <a href="index.php" class="store-footer-brand">LIAÉ MART</a>
+    <span>Everyday Essentials, Elevated.</span>
+    <span>&copy; <?= date('Y') ?> LIAÉ MART</span>
+  </footer>
+</main>
 
 </body>
 </html>
